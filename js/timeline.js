@@ -10,17 +10,17 @@ export function addActivity(text) {
     localStorage.setItem('activities', JSON.stringify(list));
     return entry;
   }
-  
+
   export function deleteActivity(id) {
     const filtered = JSON.parse(localStorage.getItem('activities') || '[]')
       .filter(item => item.id !== id);
     localStorage.setItem('activities', JSON.stringify(filtered));
   }
-  
+
   export function getActivities() {
     return JSON.parse(localStorage.getItem('activities') || '[]');
   }
-  
+
   export function renderTimeline(container) {
     container.innerHTML = '';
     getActivities()
@@ -30,16 +30,17 @@ export function addActivity(text) {
         li.innerHTML = `
           <span class="time">${new Date(timestamp).toLocaleTimeString()}</span>
           <span class="text">${text}</span>
-          <button class="delete-btn" data-id="${id}">Delete</button>
+          <button class="delete-btn" data-id="${id}" aria-label="Delete activity: ${text.replace(/"/g, '&quot;')}">Delete</button>
         `;
         container.appendChild(li);
       });
-  
+
     container.querySelectorAll('.delete-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        deleteActivity(btn.dataset.id);
-        renderTimeline(container);
+        if (confirm('Are you sure you want to delete this activity?')) {
+          deleteActivity(btn.dataset.id);
+          renderTimeline(container);
+        }
       });
     });
   }
-  
