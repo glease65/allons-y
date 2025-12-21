@@ -9,7 +9,7 @@ if ('serviceWorker' in navigator) {
 }
 
 // js/app.js
-import { addActivity, renderTimeline, getActivities } from './timeline.js';
+import { addActivity, renderTimeline, getActivities, deleteActivities } from './timeline.js';
 
 document.addEventListener('DOMContentLoaded', () => {
   // ——— DOM references ———
@@ -17,13 +17,14 @@ document.addEventListener('DOMContentLoaded', () => {
   const startSelect = document.getElementById('start-hour');
   const endSelect   = document.getElementById('end-hour');
   const exportBtn   = document.getElementById('export-btn');
+  const deleteSelectedBtn = document.getElementById('delete-selected-btn');
 
   let nextTimer = null;
 
   // ——— Expose to popup ———
   // Prefix with “_” to avoid collisions
   window._addActivity       = addActivity;
-  window._renderTimeline    = renderTimeline;
+  // We will override this below
   window._getActivities     = getActivities;
   window._scheduleNextPrompt = scheduleNextPrompt;  // defined below
 
@@ -42,7 +43,44 @@ document.addEventListener('DOMContentLoaded', () => {
   endSelect.onchange   = () => localStorage.setItem('endHour',   endSelect.value);
 
   // ——— Initial render & export ———
-  renderTimeline(timelineEl);
+
+  // Wrap renderTimeline to update button state
+  const originalRenderTimeline = renderTimeline;
+  window._renderTimeline = (container) => {
+    originalRenderTimeline(container);
+    updateDeleteButtonState();
+  };
+
+  function updateDeleteButtonState() {
+    const checkboxes = timelineEl.querySelectorAll('.activity-checkbox:checked');
+    if (deleteSelectedBtn) {
+      deleteSelectedBtn.disabled = checkboxes.length === 0;
+    }
+  }
+
+  // Initial render
+  window._renderTimeline(timelineEl);
+
+  // Event delegation for checkboxes
+  timelineEl.addEventListener('change', (e) => {
+    if (e.target.classList.contains('activity-checkbox')) {
+      updateDeleteButtonState();
+    }
+  });
+
+  // Bulk Delete
+  if (deleteSelectedBtn) {
+    deleteSelectedBtn.addEventListener('click', () => {
+      const selectedIds = Array.from(timelineEl.querySelectorAll('.activity-checkbox:checked'))
+        .map(cb => cb.dataset.id);
+
+      if (selectedIds.length > 0) {
+        deleteActivities(selectedIds);
+        window._renderTimeline(timelineEl);
+      }
+    });
+  }
+
   exportBtn.addEventListener('click', () => {
     const content = getActivities()
       .map(a => `${a.timestamp} – ${a.text}`)
