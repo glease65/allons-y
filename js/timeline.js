@@ -37,8 +37,10 @@ export function addActivity(text) {
   
     container.querySelectorAll('.delete-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        deleteActivity(btn.dataset.id);
-        renderTimeline(container);
+        if (confirm('Are you sure you want to delete this activity?')) {
+          deleteActivity(btn.dataset.id);
+          renderTimeline(container);
+        }
       });
     });
   }
