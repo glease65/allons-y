@@ -1,0 +1,15 @@
+127.0.0.1 - - [25/Dec/2025 09:23:12] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [25/Dec/2025 09:23:12] "GET /css/refinement-theme.css HTTP/1.1" 200 -
+127.0.0.1 - - [25/Dec/2025 09:23:12] "GET /css/base.css HTTP/1.1" 200 -
+127.0.0.1 - - [25/Dec/2025 09:23:12] "GET /js/app.js HTTP/1.1" 200 -
+127.0.0.1 - - [25/Dec/2025 09:23:12] "GET /js/timeline.js HTTP/1.1" 200 -
+127.0.0.1 - - [25/Dec/2025 09:23:12] "GET /js/clock.js HTTP/1.1" 200 -
+127.0.0.1 - - [25/Dec/2025 09:23:12] "GET /js/theme-switcher.js HTTP/1.1" 200 -
+127.0.0.1 - - [25/Dec/2025 09:23:13] "GET /prompt.html HTTP/1.1" 200 -
+127.0.0.1 - - [25/Dec/2025 09:23:13] "GET /js/prompt-window.js HTTP/1.1" 200 -
+127.0.0.1 - - [25/Dec/2025 09:23:13] "GET /sw.js HTTP/1.1" 200 -
+127.0.0.1 - - [25/Dec/2025 09:23:13] "GET /index.html HTTP/1.1" 200 -
+127.0.0.1 - - [25/Dec/2025 09:23:13] "GET /manifest.json HTTP/1.1" 200 -
+127.0.0.1 - - [25/Dec/2025 09:23:13] "GET /icons/icon-192.png HTTP/1.1" 200 -
+127.0.0.1 - - [25/Dec/2025 09:23:13] "GET /icons/icon-512.png HTTP/1.1" 200 -
+127.0.0.1 - - [25/Dec/2025 09:23:13] "GET / HTTP/1.1" 304 -
