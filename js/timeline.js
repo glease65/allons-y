@@ -10,36 +10,46 @@ export function addActivity(text) {
     localStorage.setItem('activities', JSON.stringify(list));
     return entry;
   }
-  
+
   export function deleteActivity(id) {
     const filtered = JSON.parse(localStorage.getItem('activities') || '[]')
       .filter(item => item.id !== id);
     localStorage.setItem('activities', JSON.stringify(filtered));
   }
-  
+
   export function getActivities() {
     return JSON.parse(localStorage.getItem('activities') || '[]');
   }
-  
+
   export function renderTimeline(container) {
     container.innerHTML = '';
     getActivities()
       .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
       .forEach(({ id, timestamp, text }) => {
         const li = document.createElement('li');
-        li.innerHTML = `
-          <span class="time">${new Date(timestamp).toLocaleTimeString()}</span>
-          <span class="text">${text}</span>
-          <button class="delete-btn" data-id="${id}">Delete</button>
-        `;
+
+        const timeSpan = document.createElement('span');
+        timeSpan.className = 'time';
+        timeSpan.textContent = new Date(timestamp).toLocaleTimeString();
+
+        const textSpan = document.createElement('span');
+        textSpan.className = 'text';
+        textSpan.textContent = text;
+
+        const btn = document.createElement('button');
+        btn.className = 'delete-btn';
+        btn.dataset.id = id;
+        btn.textContent = 'Delete';
+        btn.ariaLabel = `Delete activity: ${text}`;
+
+        btn.addEventListener('click', () => {
+          if (confirm('Are you sure you want to delete this activity?')) {
+            deleteActivity(id);
+            renderTimeline(container);
+          }
+        });
+
+        li.append(timeSpan, textSpan, btn);
         container.appendChild(li);
       });
-  
-    container.querySelectorAll('.delete-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        deleteActivity(btn.dataset.id);
-        renderTimeline(container);
-      });
-    });
   }
-  
