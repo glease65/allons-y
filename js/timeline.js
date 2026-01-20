@@ -1,45 +1,59 @@
-// js/timeline.js
 export function addActivity(text) {
-    const list = JSON.parse(localStorage.getItem('activities') || '[]');
-    const entry = {
-      id: crypto.randomUUID(),              // unique ID
-      timestamp: new Date().toISOString(),
-      text: text.trim()
-    };
-    list.push(entry);
-    localStorage.setItem('activities', JSON.stringify(list));
-    return entry;
-  }
-  
-  export function deleteActivity(id) {
-    const filtered = JSON.parse(localStorage.getItem('activities') || '[]')
-      .filter(item => item.id !== id);
-    localStorage.setItem('activities', JSON.stringify(filtered));
-  }
-  
-  export function getActivities() {
-    return JSON.parse(localStorage.getItem('activities') || '[]');
-  }
-  
-  export function renderTimeline(container) {
-    container.innerHTML = '';
-    getActivities()
-      .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
-      .forEach(({ id, timestamp, text }) => {
-        const li = document.createElement('li');
-        li.innerHTML = `
-          <span class="time">${new Date(timestamp).toLocaleTimeString()}</span>
-          <span class="text">${text}</span>
-          <button class="delete-btn" data-id="${id}">Delete</button>
-        `;
-        container.appendChild(li);
+  const list = JSON.parse(localStorage.getItem('activities') || '[]');
+  const entry = {
+    id: crypto.randomUUID(),              // unique ID
+    timestamp: new Date().toISOString(),
+    text: text.trim()
+  };
+  list.push(entry);
+  localStorage.setItem('activities', JSON.stringify(list));
+  return entry;
+}
+
+export function deleteActivity(id) {
+  const filtered = JSON.parse(localStorage.getItem('activities') || '[]')
+    .filter(item => item.id !== id);
+  localStorage.setItem('activities', JSON.stringify(filtered));
+}
+
+export function getActivities() {
+  return JSON.parse(localStorage.getItem('activities') || '[]');
+}
+
+export function renderTimeline(container) {
+  container.innerHTML = '';
+  getActivities()
+    .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
+    .forEach(({ id, timestamp, text }) => {
+      const li = document.createElement('li');
+
+      const timeSpan = document.createElement('span');
+      timeSpan.className = 'time';
+      timeSpan.textContent = new Date(timestamp).toLocaleTimeString();
+
+      const textSpan = document.createElement('span');
+      textSpan.className = 'text';
+      textSpan.textContent = text;
+
+      const delBtn = document.createElement('button');
+      delBtn.className = 'delete-btn';
+      delBtn.dataset.id = id;
+      delBtn.textContent = 'Delete';
+      // UX: meaningful label for screen readers
+      delBtn.setAttribute('aria-label', `Delete activity: ${text}`);
+
+      delBtn.addEventListener('click', () => {
+        // UX: confirmation to prevent accidental data loss
+        if (window.confirm('Are you sure you want to delete this activity?')) {
+          deleteActivity(id);
+          renderTimeline(container);
+        }
       });
-  
-    container.querySelectorAll('.delete-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        deleteActivity(btn.dataset.id);
-        renderTimeline(container);
-      });
+
+      li.appendChild(timeSpan);
+      li.appendChild(textSpan);
+      li.appendChild(delBtn);
+
+      container.appendChild(li);
     });
-  }
-  
+}
